@@ -4425,8 +4425,8 @@ function ajustesClaude(){
       F[nid] = {demanda:"Custos MKT", recebedor:"Igor", valor:3600, venc:"2026-12-10T09:00", pix:"", espaco:"", obs:"R$ 2.400 + R$ 1.200 remanescente de dezembro", num:finProxNum(), criado:agoraStamp(), exec:false, tipo:"saida", folha:"custos_mkt", mensal:false, pago:false, cat:"", claudeRef:"igor-1012"};
       gravar("financeiro", nid, F[nid]);
     }
-    /* 01/12 15h51: Catraca (R$ 500), Rafael (R$ 1.500) e Robson (R$ 300) na Folha EXTRAS, sexta 04/12 (sem prioridade) */
-    [["catraca-0412","Catraca",500],["rafael-0412","Rafael",1500],["robson-0412","Robson",300]].forEach(function(n){
+    /* 01/12 15h51: Catraca (R$ 500), Rafael (R$ 1.500) Robson (R$ 300) e Silas (R$ 650) na Folha EXTRAS, sexta 04/12 (sem prioridade) */
+    [["catraca-0412","Catraca",500],["rafael-0412","Rafael",1500],["robson-0412","Robson",300],["silas-0412","Silas",650]].forEach(function(n){
       var id = Object.keys(F).filter(function(k){ return F[k] && F[k].claudeRef === n[0]; })[0];
       if (!id){
         var nid = novoId("fmcl");
@@ -4750,7 +4750,7 @@ document.addEventListener("click", function(ev){ var b = ev.target.closest("[dat
 })();
 
 /* ===== atualização automática: confere se há versão nova no GitHub e recarrega ===== */
-var APP_VERSAO = "202612011605";
+var APP_VERSAO = "202612011610";
 (function(){
   var checando = false;
   function ocupado(){ var el = document.activeElement; return !!(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)); }
