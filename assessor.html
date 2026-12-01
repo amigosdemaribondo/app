@@ -4208,7 +4208,7 @@ var PG = {aberta:false, f:"todos"};
 function pgAbrir(v){ PG.aberta = v; document.body.classList.toggle("pg-on", v); if (v) renderPagar(); }
 function pgLista(){
   return finLista().filter(function(f){ return !f.exec && !f.pago && tipoDe(f) !== "entrada"; })
-    .sort(function(a, b){ return String(a.venc || "9").localeCompare(String(b.venc || "9")) || (a.num - b.num); });
+    .sort(function(a, b){ return String(a.venc || "9").slice(0,10).localeCompare(String(b.venc || "9").slice(0,10)) || ((Number(a.prio) || 999) - (Number(b.prio) || 999)) || String(a.venc || "9").localeCompare(String(b.venc || "9")) || (a.num - b.num); });
 }
 function renderPagar(){
   var tabN = $("pgTabN"), L = pgLista(), h0 = hojeISO(), fimSem = isoAdd(h0, 7), mes = h0.slice(0,7);
@@ -4230,7 +4230,7 @@ function renderPagar(){
   V.forEach(function(f){
     var m = String(f.venc || "").slice(0,7) || "sem", e = finEstado(f), fo = folhaInfo(folhaDe(f));
     if (m !== mAnt){ mAnt = m; var tm = V.filter(function(x){ return (String(x.venc || "").slice(0,7) || "sem") === m; }); h += '<div class="pgmes"><span>' + (m === "sem" ? "Sem data" : mesRot(m)) + '</span><b class="tnum">' + brl(soma(tm)) + '</b></div>'; }
-    h += '<div class="pgrow' + (e === "atrasado" ? " atr" : e === "hoje" ? " hj" : "") + '"><span class="pgd tnum">' + (f.venc ? f.venc.slice(8,10) + "/" + f.venc.slice(5,7) : "—") + '</span><span class="pgn"><b>' + esc(f.recebedor || f.demanda) + '</b><small>' + fo.i + ' ' + esc(f.recebedor && f.recebedor !== f.demanda ? f.demanda : fo.n) + '</small></span><b class="pgv tnum">' + brl(f.valor) + '</b><button class="pgab" data-pg="abrir" data-id="' + esc(f.id) + '">Abrir</button></div>';
+    h += '<div class="pgrow' + (e === "atrasado" ? " atr" : e === "hoje" ? " hj" : "") + '"><span class="pgd tnum">' + (f.venc ? f.venc.slice(8,10) + "/" + f.venc.slice(5,7) : "—") + '</span><span class="pgn"><b>' + (f.prio ? '<span class="tnum" title="Prioridade" style="background:var(--gold);color:#111;border-radius:6px;padding:0 5px;margin-right:5px;font-size:.85em">' + f.prio + 'º</span>' : '') + esc(f.recebedor || f.demanda) + '</b><small>' + fo.i + ' ' + esc(f.recebedor && f.recebedor !== f.demanda ? f.demanda : fo.n) + '</small></span><b class="pgv tnum">' + brl(f.valor) + '</b><button class="pgab" data-pg="abrir" data-id="' + esc(f.id) + '">Abrir</button></div>';
   });
   if (!V.length) h += '<p class="vazio" style="text-align:center">Nada por aqui. 🎉</p>';
   h += '</div>';
@@ -4716,7 +4716,7 @@ document.addEventListener("click", function(ev){ var b = ev.target.closest("[dat
 })();
 
 /* ===== atualização automática: confere se há versão nova no GitHub e recarrega ===== */
-var APP_VERSAO = "202612011030";
+var APP_VERSAO = "202612011045";
 (function(){
   var checando = false;
   function ocupado(){ var el = document.activeElement; return !!(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)); }
