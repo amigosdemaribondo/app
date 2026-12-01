@@ -4408,6 +4408,25 @@ DL = { save: function(o){ var blob = new Blob([o.data], {type:"text/calendar"}),
   DIT.onState(function(e){ gravAtivo = e.state === "listening"; if (!gravAtivo) gravParcial = ""; SOM.play(gravAtivo ? "foto" : "feito"); if (S.view === "mais" && S.sub === "grav") render(); });
 })();
 var NUVEM_VOO = false, NUVEM_ULT = 0;
+/* ===== ajustes pedidos ao Claude (rodam uma vez, depois de carregar da nuvem; conferem o estado antes de mudar) ===== */
+function ajustesClaude(){
+  try {
+    var F = S.fin || {}, ig = F.fmwpd416, th = F.fmwpd417;
+    /* 01/12: Igor e Thiago (Custos MKT) no topo da prioridade; os demais descem 2 posições */
+    if (ig && th && !(Number(ig.prio) === 1 && Number(th.prio) === 2)){
+      Object.keys(F).forEach(function(id){ var f = F[id]; if (id !== "fmwpd416" && id !== "fmwpd417" && f && !f.pago && Number(f.prio) > 0){ F[id] = Object.assign({}, f, {prio: Number(f.prio) + 2}); gravar("financeiro", id, F[id]); } });
+      F.fmwpd416 = Object.assign({}, ig, {prio: 1}); gravar("financeiro", "fmwpd416", F.fmwpd416);
+      F.fmwpd417 = Object.assign({}, th, {prio: 2}); gravar("financeiro", "fmwpd417", F.fmwpd417);
+    }
+    /* 01/12: pagamento novo do Igor em 10/12 (R$ 2.400 + R$ 1.200 remanescente de dezembro) */
+    var tem = Object.keys(F).some(function(id){ return F[id] && F[id].claudeRef === "igor-1012"; });
+    if (!tem){
+      var nid = novoId("fmcl");
+      F[nid] = {demanda:"Custos MKT", recebedor:"Igor", valor:3600, venc:"2026-12-10T09:00", pix:"", espaco:"", obs:"R$ 2.400 + R$ 1.200 remanescente de dezembro", num:finProxNum(), criado:agoraStamp(), exec:false, tipo:"saida", folha:"custos_mkt", mensal:false, pago:false, cat:"", claudeRef:"igor-1012"};
+      gravar("financeiro", nid, F[nid]);
+    }
+  } catch(e){}
+}
 function carregarNuvem(){
   if (!PIN){ $("estado").textContent = "Entre com a sua senha para salvar na nuvem."; return; }
   /* uma sincronização por vez, e no máximo uma a cada 8 s */
@@ -4419,7 +4438,7 @@ function carregarNuvem(){
     var mapa = {dias:"dias", acoes:"acoes", objetivos:"objs", refs:"refs", contatos:"contatos", viagens:"viagens", notas:"notas", semanas:"semanas", financeiro:"fin",
       projetos:"projetos", galeria:"galeria", mapas:"mapas", perfis:"perfis", posts:"posts", listas:"listas", msgs:"msgs", saude:"saude", config:"cfgs", livros:"livros", icones:"icones", time:"time"};
     Object.keys(mapa).forEach(function(col){ var novo = d[col] || {}; Object.keys(S[mapa[col]] || {}).forEach(function(id){ if (pendentesNuvem[col + "/" + id] || pend[col + "/" + id] || (col !== "icones" && JSON.stringify(S[mapa[col]][id] || "").indexOf('"data:image') >= 0)) novo[id] = S[mapa[col]][id]; }); S[mapa[col]] = novo; });
-    gravarLocal(); enviarPendentes(); $("estado").textContent = "Sincronizado na nuvem ✓"; setTimeout(subirFotosPendentes, 400);
+    ajustesClaude(); gravarLocal(); enviarPendentes(); $("estado").textContent = "Sincronizado na nuvem ✓"; setTimeout(subirFotosPendentes, 400);
     var depois = ""; try { depois = localStorage.getItem("ma_dados") || ""; } catch(x){}
     var mudou = !antes || !depois || antes !== depois; /* nada mudou: não redesenha (sem piscar nem pular a rolagem) */
     if (mudou && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render();
@@ -4716,7 +4735,7 @@ document.addEventListener("click", function(ev){ var b = ev.target.closest("[dat
 })();
 
 /* ===== atualização automática: confere se há versão nova no GitHub e recarrega ===== */
-var APP_VERSAO = "202612011045";
+var APP_VERSAO = "202612011050";
 (function(){
   var checando = false;
   function ocupado(){ var el = document.activeElement; return !!(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)); }
