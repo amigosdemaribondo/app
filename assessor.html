@@ -4425,18 +4425,21 @@ function ajustesClaude(){
       F[nid] = {demanda:"Custos MKT", recebedor:"Igor", valor:3600, venc:"2026-12-10T09:00", pix:"", espaco:"", obs:"R$ 2.400 + R$ 1.200 remanescente de dezembro", num:finProxNum(), criado:agoraStamp(), exec:false, tipo:"saida", folha:"custos_mkt", mensal:false, pago:false, cat:"", claudeRef:"igor-1012"};
       gravar("financeiro", nid, F[nid]);
     }
-    /* 01/12 15h51: Catraca (R$ 500) e Rafael (R$ 1.500) na Folha da ONG, sexta 04/12; entram antes do acordo da Jaque */
-    var novos = [["catraca-0412","Catraca",500,29],["rafael-0412","Rafael",1500,30]];
-    var falta = novos.filter(function(n){ return !Object.keys(F).some(function(id){ return F[id] && F[id].claudeRef === n[0]; }); });
-    if (falta.length){
-      var jq = F.fmwp0wbm9;
-      if (jq && !jq.pago && Number(jq.prio) < 31){ F.fmwp0wbm9 = Object.assign({}, jq, {prio: 31}); gravar("financeiro", "fmwp0wbm9", F.fmwp0wbm9); }
-      falta.forEach(function(n){
+    /* 01/12 15h51: Catraca (R$ 500) e Rafael (R$ 1.500) na Folha EXTRAS, sexta 04/12 (sem prioridade) */
+    [["catraca-0412","Catraca",500],["rafael-0412","Rafael",1500]].forEach(function(n){
+      var id = Object.keys(F).filter(function(k){ return F[k] && F[k].claudeRef === n[0]; })[0];
+      if (!id){
         var nid = novoId("fmcl");
-        F[nid] = {demanda:"Folha da ONG", recebedor:n[1], valor:n[2], venc:"2026-12-04T09:00", pix:"", espaco:"", obs:"", num:finProxNum(), criado:agoraStamp(), exec:false, tipo:"saida", folha:"ong", mensal:false, pago:false, cat:"", prio:n[3], claudeRef:n[0]};
+        F[nid] = {demanda:n[1], recebedor:n[1], valor:n[2], venc:"2026-12-04T09:00", pix:"", espaco:"", obs:"", num:finProxNum(), criado:agoraStamp(), exec:false, tipo:"saida", folha:"extras", mensal:false, pago:false, cat:"", claudeRef:n[0]};
         gravar("financeiro", nid, F[nid]);
-      });
-    }
+      } else if (F[id].folha !== "extras"){
+        var c = Object.assign({}, F[id], {folha:"extras", demanda:n[1]}); delete c.prio;
+        F[id] = c; gravar("financeiro", id, c);
+      }
+    });
+    /* a versão anterior desta mudança tinha descido a Jaque (acordo) para 31º: volta para 29º */
+    var jq = F.fmwp0wbm9;
+    if (jq && !jq.pago && Number(jq.prio) === 31){ F.fmwp0wbm9 = Object.assign({}, jq, {prio: 29}); gravar("financeiro", "fmwp0wbm9", F.fmwp0wbm9); }
   } catch(e){}
 }
 function carregarNuvem(){
@@ -4747,7 +4750,7 @@ document.addEventListener("click", function(ev){ var b = ev.target.closest("[dat
 })();
 
 /* ===== atualização automática: confere se há versão nova no GitHub e recarrega ===== */
-var APP_VERSAO = "202612011555";
+var APP_VERSAO = "202612011600";
 (function(){
   var checando = false;
   function ocupado(){ var el = document.activeElement; return !!(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)); }
